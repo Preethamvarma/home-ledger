@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#112b35">
+  <meta name="description" content="Private household income, spending, bills, budgets and insights.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <title>Home Ledger — Household money, made simple</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand"><div class="brand-mark" aria-hidden="true">⌂</div><div><strong>Home Ledger</strong><small>Personal money tracker</small></div></div>
+      <div class="side-section-label">YOUR WORKSPACE</div>
+      <nav class="side-nav">
+        <button class="nav-item active" type="button" data-nav="dashboard"><span class="nav-icon">▦</span> Dashboard</button>
+        <button class="nav-item" type="button" data-nav="transactions"><span class="nav-icon">☷</span> Transactions</button>
+        <button class="nav-item" type="button" data-nav="insights"><span class="nav-icon">◔</span> Spending insights</button>
+        <button class="nav-item" type="button" data-nav="settings"><span class="nav-icon">⚙</span> Settings & backup</button>
+      </nav>
+      <div class="side-spacer"></div>
+      <div class="sidebar-hint"><span class="hint-icon">✦</span><strong>One minute each day.</strong><p>Record it now, understand your spending later.</p></div>
+      <div class="side-footer"><span id="connectionDot" class="connection-dot"></span><span id="connectionText">Saved on this device</span></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand"><div class="brand-mark small">⌂</div><strong>Home Ledger</strong></div>
+        <div class="topbar-context"><span class="eyebrow">YOUR PERSONAL FINANCES</span><div class="topbar-title" id="pageTitle">Dashboard</div></div>
+        <div class="topbar-right"><span class="header-date" id="headerDate"></span><button type="button" class="btn btn-primary top-add" id="topAdd">＋ Add entry</button></div>
+      </header>
+      <div id="notification" class="notice" role="status" aria-live="polite" hidden></div>
+      <div class="content">
+        <section id="dashboardView" class="view active" aria-label="Dashboard">
+          <div class="welcome-row"><div><div class="eyebrow accent">YOUR MONEY AT A GLANCE</div><h1>Make every rupee count<span class="period">.</span></h1><p>Know what came in, what went out, and where it went.</p></div><div class="period-controls"><div class="period-tabs" aria-label="Dashboard period"><button type="button" data-period="week">Week</button><button type="button" data-period="month" class="active">Month</button><button type="button" data-period="half">6 months</button><button type="button" data-period="year">Year</button><button type="button" data-period="all">All</button></div><div class="period-navigation"><button type="button" data-shift="-1" aria-label="Previous period">‹</button><strong id="periodLabel">This month</strong><button type="button" data-shift="1" aria-label="Next period">›</button><input type="date" id="periodAnchor" aria-label="Choose reporting date" title="Choose reporting date"></div></div></div>
+          <div class="metrics">
+            <div class="metric-card balance-card"><span class="metric-label">Overall balance <span title="Total money received minus total expenses recorded, across all dates">ⓘ</span></span><div class="metric-value" id="netBalance">₹0</div><div class="metric-footer"><span class="metric-icon">↗</span> Receipts minus expenses · all time</div><div class="balance-pattern"></div></div>
+            <div class="metric-card"><span class="metric-label">Money received <span class="pill income-pill">IN</span></span><div class="metric-value" id="monthIncome">₹0</div><div class="metric-footer"><span class="dot green"></span><span id="incomePeriod">This month</span></div></div>
+            <div class="metric-card"><span class="metric-label">Money spent <span class="pill expense-pill">OUT</span></span><div class="metric-value" id="monthExpense">₹0</div><div class="metric-footer"><span class="dot orange"></span><span id="expensePeriod">This month</span></div></div>
+          </div>
+          <div class="period-insight-strip"><div><span>Net movement in selected period</span><strong id="periodNet">₹0</strong></div><div><span>Spending comparison</span><strong id="periodCompare">No previous data</strong></div></div>
+          <div class="dashboard-grid">
+            <div class="panel categories-panel"><div class="panel-head"><div><h2>Where the money goes</h2><p>Expenses by category in the selected period</p></div><button class="quiet-link" data-nav="insights">Full breakdown ↗</button></div><div class="category-content"><div class="donut-wrap"><div id="categoryDonut" class="donut"><div class="donut-hole"><span>SPENT</span><strong id="donutTotal">₹0</strong></div></div></div><div><div id="categoryLegend" class="category-legend"></div><p id="topCategoryNote" class="top-category-note">No expense data for this period.</p></div></div></div>
+            <div class="panel quick-panel"><div class="panel-head"><div><h2>Quick entry</h2><p>Add a receipt or expense</p></div></div><form id="quickForm" class="quick-form"><div class="seg-tabs" role="group" aria-label="Transaction type"><label class="seg-option"><input type="radio" name="quickType" value="expense" checked><span>− Expenditure</span></label><label class="seg-option"><input type="radio" name="quickType" value="income"><span>＋ Receipt / Income</span></label></div><div class="form-row"><label for="quickAmount">Amount (₹)</label><div class="amount-wrapper"><span>₹</span><input id="quickAmount" type="number" min="0.01" max="999999999" step="0.01" placeholder="0.00" required inputmode="decimal"></div></div><div class="form-row"><label for="quickCategory">Category</label><select id="quickCategory" required></select></div><div class="form-row"><label for="quickNote">What was it for? <span class="optional">Optional</span></label><input id="quickNote" maxlength="120" placeholder="e.g. Groceries for this week"></div><button class="btn btn-primary full" type="submit">Save entry <span>→</span></button><button class="text-link" type="button" id="openDetailed">Need date, payment mode or bill photo? Add details</button></form></div>
+          </div>
+          <div class="dashboard-grid bottom-panels"><div class="panel"><div class="panel-head"><div><h2>Recent activity</h2><p>Your latest entries</p></div><button class="quiet-link" data-nav="transactions">View all ↗</button></div><div id="recentList" class="txn-list"></div></div><div class="panel budget-panel"><div class="panel-head"><div><h2>Monthly budgets</h2><p>Current month · alerts at the limit</p></div><button class="quiet-link" data-nav="settings">Set budgets ↗</button></div><div id="budgetPreview" class="budget-preview"></div></div></div>
+        </section>
+
+        <section id="transactionsView" class="view" aria-label="Transactions">
+          <div class="section-heading"><div><div class="eyebrow accent">COMPLETE HISTORY</div><h1>Transactions<span class="period">.</span></h1><p>Search, edit, and open your bill attachments.</p></div><button type="button" class="btn btn-primary" id="transactionsAdd">＋ Add entry</button></div>
+          <div class="panel filters-panel"><div class="filters"><label><span>Search</span><input id="txSearch" type="search" placeholder="Search shop, notes, category..."></label><label><span>Month</span><input id="txMonth" type="month"></label><label><span>Type</span><select id="txType"><option value="all">All entries</option><option value="expense">Expenditure</option><option value="income">Receipt / Income</option></select></label><label><span>Category</span><select id="txCategory"><option value="all">All categories</option></select></label><button class="btn btn-outline filters-clear" id="clearFilters" type="button">Reset</button></div></div>
+          <div class="panel list-panel"><div class="list-summary"><strong id="txCount">0 entries</strong><span id="txTotalText">₹0 total</span></div><div id="transactionsList" class="txn-list large-list"></div></div>
+        </section>
+
+        <section id="insightsView" class="view" aria-label="Spending insights"><div class="section-heading"><div><div class="eyebrow accent">SPENDING REPORT</div><h1>Know your patterns<span class="period">.</span></h1><p>Find the categories that make the biggest dent.</p></div><div class="period-controls compact"><div class="period-tabs" aria-label="Insight period"><button type="button" data-period="week">Week</button><button type="button" data-period="month" class="active">Month</button><button type="button" data-period="half">6 months</button><button type="button" data-period="year">Year</button><button type="button" data-period="all">All</button></div><div class="period-navigation"><button type="button" data-shift="-1" aria-label="Previous period">‹</button><strong id="insightPeriodLabel">This month</strong><button type="button" data-shift="1" aria-label="Next period">›</button><input type="date" id="insightAnchor" aria-label="Choose reporting date"></div></div></div>
+          <div class="insight-stat-grid"><div class="panel insight-stat"><span>Highest expense category</span><strong id="biggestCategory">—</strong><small id="biggestCategoryAmount">No expenses yet</small></div><div class="panel insight-stat"><span>Total spent this period</span><strong id="insightSpend">₹0</strong><small id="insightTransactions">0 expense entries</small></div><div class="panel insight-stat"><span>Average expense</span><strong id="averageExpense">₹0</strong><small>Per expenditure transaction</small></div></div>
+          <div class="dashboard-grid insight-grid"><div class="panel"><div class="panel-head"><div><h2>Expense ranking</h2><p>Which categories cost most?</p></div></div><div id="categoryRanking" class="ranking"></div></div><div class="panel"><div class="panel-head"><div><h2>Spending trend</h2><p>Expenditure (₹) for selected period</p></div></div><div id="trendChart" class="trend-chart"></div><div id="trendCaption" class="chart-caption"></div></div></div><div class="panel insight-bottom"><div class="panel-head"><div><h2>Payment method breakdown</h2><p>How the money was spent in this period</p></div></div><div id="paymentBreakdown"></div></div>
+        </section>
+
+        <section id="settingsView" class="view" aria-label="Settings and backup"><div class="section-heading"><div><div class="eyebrow accent">MAKE IT YOURS</div><h1>Settings & security<span class="period">.</span></h1><p>Budgets, categories and your on-device backups.</p></div></div>
+          <div class="settings-grid"><div class="panel settings-panel"><h2>Monthly expense budgets</h2><p class="muted">Set optional limits in rupees. Leave blank for no limit.</p><div id="budgetsEditor" class="budget-edit-list"></div><button class="btn btn-primary" type="button" id="saveBudgets">Save budgets</button></div>
+          <div class="panel settings-panel"><h2>Categories</h2><p class="muted">Your requested categories are included. Add more whenever you need.</p><form id="categoryAddForm" class="inline-form"><select id="newCategoryType"><option value="expense">Expenditure</option><option value="income">Receipt / Income</option></select><input id="newCategoryName" maxlength="36" placeholder="New category" required><button class="btn btn-outline" type="submit">Add</button></form><div id="customCategoryList" class="tag-list"></div></div>
+          <div class="panel settings-panel"><h2>🔒 Private on this phone</h2><p class="muted">No login, no cloud, and no internet connection required after installation. Transactions and bill photos are saved on this device only.</p><p class="muted"><strong>Important:</strong> Deleting the app or clearing Chrome/site data may erase everything. Export a full JSON backup regularly and keep it in a safe location outside the app.</p></div>
+          <div class="panel settings-panel"><h2>Backups & export</h2><p class="muted">Keep a backup of your entries and attached receipts. Backup files may contain sensitive personal information.</p><div class="backup-actions"><button id="exportJSON" class="btn btn-outline" type="button">↓ Full backup (JSON)</button><button id="exportCSV" class="btn btn-outline" type="button">↓ Transactions (CSV)</button><label class="btn btn-outline upload-btn">↑ Restore backup<input type="file" accept=".json,application/json" id="importJSON" hidden></label></div><p class="helper">CSV is for Excel; JSON preserves bill images and custom categories. Restoring merges records; it does not automatically delete existing entries.</p></div>
+          <div class="panel settings-panel small-tip"><span class="tip-symbol">i</span><div><h2>How balance is calculated</h2><p>Overall balance = all recorded money received − all recorded expenditure. It is a personal cash-flow ledger, not a verified bank statement. Add existing savings as a one-time <strong>Opening Balance</strong> receipt if desired.</p></div></div></div>
+        </section>
+      </div>
+    </main>
+    <nav class="mobile-nav" aria-label="Mobile navigation"><button data-nav="dashboard" class="active"><span>▦</span>Home</button><button data-nav="transactions"><span>☷</span>Entries</button><button id="mobileAdd" class="mobile-add" aria-label="Add entry">＋</button><button data-nav="insights"><span>◔</span>Insights</button><button data-nav="settings"><span>⚙</span>Settings</button></nav>
+  </div>
+
+  <dialog id="entryDialog" class="entry-dialog"><form id="entryForm" class="dialog-form"><div class="dialog-head"><div><div class="eyebrow accent">YOUR LEDGER</div><h2 id="dialogTitle">Add an entry</h2></div><button type="button" class="dialog-close" id="closeDialog" aria-label="Close">×</button></div><div class="dialog-body"><div class="seg-tabs detail-tabs" role="group" aria-label="Transaction type"><label class="seg-option"><input type="radio" name="entryType" value="expense" checked><span>− Expenditure</span></label><label class="seg-option"><input type="radio" name="entryType" value="income"><span>＋ Receipt / Income</span></label></div>
+    <div class="form-row"><label for="entryAmount">Amount (₹) *</label><div class="amount-wrapper"><span>₹</span><input id="entryAmount" name="amount" type="number" inputmode="decimal" step="0.01" min="0.01" max="999999999" required placeholder="0.00"></div></div>
+    <div class="split-fields"><div class="form-row"><label for="entryDate">Date *</label><input id="entryDate" type="date" required></div><div class="form-row"><label for="entryCategory">Category *</label><select id="entryCategory" required></select></div></div>
+    <div class="split-fields"><div class="form-row"><label for="entryMerchant">Shop / Person</label><input id="entryMerchant" maxlength="100" placeholder="e.g. DMart, friend"></div><div class="form-row"><label for="entryPayment">Payment method</label><select id="entryPayment"><option>UPI</option><option>Cash</option><option>Debit Card</option><option>Credit Card</option><option>Bank Transfer</option><option>Wallet</option><option>Other</option></select></div></div>
+    <div class="form-row"><label for="entryNote">Notes <span class="optional">Optional</span></label><textarea id="entryNote" rows="2" maxlength="500" placeholder="What was this for?"></textarea></div>
+    <div class="form-row"><label>Bill / receipt photo or PDF <span class="optional">Optional</span></label><label class="file-drop" for="entryFile"><span class="file-symbol">▧</span><span id="fileText">Tap to attach a photo or PDF</span><small>Up to 8 MB per file • Saved only on this phone</small><input type="file" id="entryFile" accept="image/*,.pdf,application/pdf" hidden></label><div id="filePreview" class="file-preview" hidden></div><button type="button" id="removeAttachment" class="tiny-danger" hidden>Remove attached file</button></div>
+  </div><div class="dialog-actions"><button type="button" class="btn btn-outline" id="cancelDialog">Cancel</button><button type="submit" class="btn btn-primary" id="saveEntry">Save entry</button></div></form></dialog>
+  <dialog id="confirmDialog" class="confirm-dialog"><div class="confirm-inner"><h2>Delete this entry?</h2><p>The transaction will be removed from the ledger. You can recover it only from a previous backup.</p><div class="dialog-actions"><button class="btn btn-outline" type="button" id="cancelDelete">Cancel</button><button class="btn btn-danger" type="button" id="confirmDelete">Delete entry</button></div></div></dialog>
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
+</body></html>
