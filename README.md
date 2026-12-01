@@ -37,3 +37,5 @@ A GitHub Pages website is hosted online, but **entries and attached bills are no
 Record spending in the moment using the quick form; attach bills worth keeping; check the **Week** view on Sundays and **Month** view at month-end; review top 3 expense categories and set only a few high-priority category budgets. Export a JSON backup after major purchases or at least once a week.
 
 **This is an installable PWA, not a native Android APK.** An APK requires Android build and signing tools and is not needed for normal home-screen installation.
+
+Home Ledger - deployment update
